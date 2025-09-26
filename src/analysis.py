@@ -1,20 +1,26 @@
 import os
 os.environ['NLTK_DATA'] = '/mnt/mydrive/yahan/data-process/.cache'
 
-
 import nltk
 import textstat
 import matplotlib.pyplot as plt
 import pandas as pd
-import os
 import argparse
+from tqdm import tqdm   # ✅ 新增
 
 # Ensure punkt tokenizer is downloaded
-nltk.download('punkt')
+nltk.download('punkt', download_dir='/mnt/mydrive/yahan/data-process/.cache')
+nltk.download('punkt_tab', download_dir='/mnt/mydrive/yahan/data-process/.cache')
+
 
 # Parse arguments
 parser = argparse.ArgumentParser()
-parser.add_argument("--file", type=str, required=True, help="Path to the text file")
+parser.add_argument(
+    "--file",
+    type=str,
+    default="/mnt/mydrive/yahan/debias/data-process/data/biased_fine_group/race_black_data.txt",   # 默认文件路径
+    help="Path to the text file (default: ../data/example.txt)"
+)
 args = parser.parse_args()
 data_file = args.file
 
@@ -34,7 +40,8 @@ sentence_lengths_chars = []
 sentence_lengths_words = []
 readability_scores = []
 
-for sent in sentences:
+# ✅ 加 tqdm 包裹
+for sent in tqdm(sentences, desc="Processing sentences"):
     sent = sent.strip()
     if not sent:
         continue
